@@ -1,10 +1,9 @@
-import type { ProjectStatus } from "@/lib/data";
+"use client";
 
-const statusLabel: Record<ProjectStatus, string> = {
-  live: "Live",
-  beta: "Beta",
-};
+import type { ProjectStatus } from "@/lib/data";
+import { useLocale } from "@/context/locale-context";
 
 export default function StatusBadge({ status }: { status: ProjectStatus }) {
-  return <span className="tech-pill shrink-0">{statusLabel[status]}</span>;
+  const { dictionary } = useLocale();
+  return <span className="tech-pill shrink-0">{dictionary.projects.status[status]}</span>;
 }

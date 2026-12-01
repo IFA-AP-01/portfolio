@@ -8,15 +8,21 @@ import clsx from "clsx";
 import logo from "@/public/logo.webp";
 import { navItems, siteMeta } from "@/lib/data";
 import { useActiveSectionContext } from "@/context/active-section-context";
+import { useLocale } from "@/context/locale-context";
+import type { SectionName } from "@/lib/types";
+import LanguageSwitcher from "@/components/ui/language-switcher";
 
 export default function SiteNav() {
   const [open, setOpen] = useState(false);
   const { activeSection, setActiveSection, setTimeOfLastClick } =
     useActiveSectionContext();
-  const onHome = usePathname() === "/";
+  const { dictionary, hashHref } = useLocale();
+  const pathname = usePathname();
+  const normalizedPath = pathname?.replace(/\/+$/, "") || "/";
+  const onHome = normalizedPath === "/" || normalizedPath === "/vi";
 
-  const handleClick = (label: (typeof navItems)[number]["label"]) => {
-    setActiveSection(label);
+  const handleClick = (sectionId: SectionName) => {
+    setActiveSection(sectionId);
     setTimeOfLastClick(Date.now());
     setOpen(false);
   };
@@ -24,15 +30,15 @@ export default function SiteNav() {
   return (
     <nav
       className="sticky top-0 z-50 px-4 pt-3 text-ink sm:px-6"
-      aria-label="Main navigation"
+      aria-label={dictionary.nav.ariaLabel}
     >
       <div className="mx-auto w-full max-w-[880px] rounded-[18px] bg-surface/90 backdrop-blur-[10px]">
-        <div className="flex h-14 items-center justify-between gap-6 pl-4 pr-2">
+        <div className="flex h-14 items-center justify-between gap-4 pl-4 pr-2 sm:gap-6">
           <a
-            href="/#home"
-            onClick={() => handleClick("Home")}
+            href={hashHref("#home")}
+            onClick={() => handleClick("home")}
             className="flex shrink-0 items-center gap-2.5"
-            aria-label="IFA Team - home"
+            aria-label={dictionary.nav.brandAriaLabel}
           >
             <Image
               src={logo}
@@ -49,12 +55,12 @@ export default function SiteNav() {
 
           <ul className="hidden items-center gap-1 md:flex">
             {navItems.slice(1).map((item) => {
-              const isActive = onHome && activeSection === item.label;
+              const isActive = onHome && activeSection === item.id;
               return (
-                <li key={item.label}>
+                <li key={item.id}>
                   <a
-                    href={`/${item.hash}`}
-                    onClick={() => handleClick(item.label)}
+                    href={hashHref(item.hash)}
+                    onClick={() => handleClick(item.id)}
                     className={clsx(
                       "relative block rounded-lg px-3 py-1.5 text-[14px] font-medium transition-colors duration-150 ease-out hover:text-ink",
                       isActive
@@ -73,7 +79,7 @@ export default function SiteNav() {
                         }}
                       />
                     )}
-                    <span className="relative">{item.label}</span>
+                    <span className="relative">{dictionary.nav.items[item.id]}</span>
                   </a>
                 </li>
               );
@@ -81,19 +87,20 @@ export default function SiteNav() {
           </ul>
 
           <div className="flex items-center gap-2">
+            <LanguageSwitcher onSelect={() => setOpen(false)} />
             <a
-              href="/#contact"
-              onClick={() => handleClick("Contact")}
+              href={hashHref("#contact")}
+              onClick={() => handleClick("contact")}
               className="btn btn-primary btn-sm hidden sm:inline-flex"
             >
-              Hire us
+              {dictionary.nav.hireUs}
             </a>
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
               className="flex h-9 w-9 items-center justify-center rounded-[9px] transition-colors duration-150 hover:bg-canvas md:hidden"
               aria-expanded={open}
-              aria-label={open ? "Close menu" : "Open menu"}
+              aria-label={open ? dictionary.nav.closeMenu : dictionary.nav.openMenu}
             >
               <svg
                 width="18"
@@ -132,28 +139,28 @@ export default function SiteNav() {
               className="overflow-hidden px-2 md:hidden"
             >
               {navItems.map((item) => (
-                <li key={item.label}>
+                <li key={item.id}>
                   <a
-                    href={`/${item.hash}`}
-                    onClick={() => handleClick(item.label)}
+                    href={hashHref(item.hash)}
+                    onClick={() => handleClick(item.id)}
                     className={clsx(
                       "block rounded-[10px] px-3 py-2.5 text-[15px] font-medium transition-colors duration-150 hover:bg-canvas",
-                      onHome && activeSection === item.label
+                      onHome && activeSection === item.id
                         ? "bg-canvas text-ink"
                         : "text-ink-muted",
                     )}
                   >
-                    {item.label}
+                    {dictionary.nav.items[item.id]}
                   </a>
                 </li>
               ))}
               <li className="px-1 pb-3 pt-2">
                 <a
-                  href="/#contact"
-                  onClick={() => handleClick("Contact")}
+                  href={hashHref("#contact")}
+                  onClick={() => handleClick("contact")}
                   className="btn btn-primary btn-sm"
                 >
-                  Hire us
+                  {dictionary.nav.hireUs}
                 </a>
               </li>
             </motion.ul>

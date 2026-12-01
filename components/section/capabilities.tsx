@@ -1,31 +1,34 @@
 "use client";
 
-import { capabilityGroups } from "@/lib/data";
 import Container from "@/components/ui/container";
 import SectionHeading from "@/components/section-heading";
 import TechPill from "@/components/ui/tech-pill";
 import Reveal from "@/components/ui/reveal";
 import Section from "@/components/ui/section";
 import { useSectionInView } from "@/lib/hooks";
+import { useLocale } from "@/context/locale-context";
+import { getLocalizedCapabilities } from "@/lib/i18n";
 
 export default function Capabilities() {
-  const { ref } = useSectionInView("Stack");
+  const { ref } = useSectionInView("stack");
+  const { locale, dictionary } = useLocale();
+  const { capabilities } = dictionary;
+  const groups = getLocalizedCapabilities(locale);
 
   return (
     <Section id="stack" ref={ref}>
       <Container>
         <div className="mx-auto max-w-2xl text-center">
-          <SectionHeading eyebrow="What we do">
-            Your full-stack product team
+          <SectionHeading eyebrow={capabilities.eyebrow}>
+            {capabilities.heading}
           </SectionHeading>
           <p className="mt-4 text-[16px] leading-relaxed text-ink-muted">
-            One team covering the full stack — interfaces, infrastructure and the design
-            craft that ties them together.
+            {capabilities.subtitle}
           </p>
         </div>
 
         <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
-          {capabilityGroups.map((group, i) => (
+          {groups.map((group, i) => (
             <Reveal key={group.id} delay={i * 0.08} className="h-full">
               <div className="card flex h-full flex-col">
                 <div className="flex flex-1 flex-col p-7 sm:p-8">

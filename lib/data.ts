@@ -14,16 +14,18 @@ import vtvImg from "@/public/vtvImg.webp";
 // ---------------------------------------------------------------------------
 
 export type NavItem = {
-  label: string;
+  id: SectionName;
   hash: `#${string}`;
 };
 
+import type { SectionName } from "./types";
+
 export const navItems = [
-  { label: "Home", hash: "#home" },
-  { label: "Projects", hash: "#projects" },
-  { label: "Reviews", hash: "#reviews" },
-  { label: "Stack", hash: "#stack" },
-  { label: "Contact", hash: "#contact" },
+  { id: "home", hash: "#home" },
+  { id: "projects", hash: "#projects" },
+  { id: "reviews", hash: "#reviews" },
+  { id: "stack", hash: "#stack" },
+  { id: "contact", hash: "#contact" },
 ] as const;
 
 // ---------------------------------------------------------------------------
@@ -34,6 +36,15 @@ export const availability = {
   label: "Available for new projects",
   period: "Q4 2026",
 } as const;
+
+export const heroStatItems = [
+  { id: "projects", value: "40+" },
+  { id: "apps", value: "12" },
+  { id: "years", value: "9" },
+  { id: "retention", value: "100%" },
+] as const;
+
+export type HeroStatId = (typeof heroStatItems)[number]["id"];
 
 export const heroStats = [
   { value: "40+", label: "Projects launched" },
@@ -54,8 +65,126 @@ export type ProjectLink = {
   kind: "site" | "github" | "play" | "appstore";
 };
 
+export type ProjectEntry = {
+  slug: ProjectSlug;
+  title: string;
+  image: typeof liveSpeakerImg | null;
+  /** CSS object-position for the cover crop (default: "top") */
+  imagePosition?: string;
+  videoUrl?: string;
+  /** YouTube video id — renders a click-to-play embed instead of an mp4 */
+  youtubeId?: string;
+  viewUrl: string;
+  links?: readonly ProjectLink[];
+  status: ProjectStatus;
+};
+
+export const projectEntries = [
+  {
+    slug: "metacam",
+    title: "MetaCam",
+    image: metacamImg,
+    imagePosition: "35% center",
+    viewUrl: "https://metacam.pics/",
+    links: [
+      {
+        label: "App Store",
+        href: "https://apps.apple.com/us/app/metacam-exif-frame-watermark/id6762182218",
+        kind: "appstore",
+      },
+      {
+        label: "Google Play",
+        href: "https://play.google.com/store/apps/details?id=com.dotsdev.metacam",
+        kind: "play",
+      },
+    ],
+    status: "live",
+  },
+  {
+    slug: "battery-meter",
+    title: "Battery Meter",
+    image: batteryMeterImg,
+    viewUrl: "https://battery.ifateam.dev",
+    links: [
+      {
+        label: "Play Store",
+        href: "https://play.google.com/store/apps/details?id=io.github.ifa.glancewidget",
+        kind: "play",
+      },
+      {
+        label: "GitHub",
+        href: "https://github.com/huyhunhngc/battery_meter",
+        kind: "github",
+      },
+    ],
+    status: "live",
+  },
+  {
+    slug: "simcam-lite",
+    title: "SimCam Lite",
+    image: simcamLiteImg,
+    viewUrl: "https://simcam.ifateam.dev/",
+    links: [
+      {
+        label: "GitHub",
+        href: "https://github.com/huyhunhngc/simulator-camera",
+        kind: "github",
+      },
+    ],
+    status: "live",
+  },
+  {
+    slug: "smart-iptv",
+    title: "Smart IPTV",
+    image: smartIptvImg,
+    youtubeId: "crLtk14ehIw",
+    viewUrl: "https://play.google.com/store/apps/details?id=com.mapdev.iptv",
+    links: [
+      {
+        label: "Play Store",
+        href: "https://play.google.com/store/apps/details?id=com.mapdev.iptv",
+        kind: "play",
+      },
+    ],
+    status: "live",
+  },
+  {
+    slug: "snapbyte",
+    title: "Snapbyte",
+    image: liveSpeakerImg,
+    videoUrl: "https://cdn.ifateam.dev/snapbyte.mp4",
+    viewUrl: "https://snapbyte.io",
+    status: "live",
+  },
+  {
+    slug: "aio-scanner",
+    title: "AIO Scanner",
+    image: aioScannerImg,
+    imagePosition: "100% center",
+    viewUrl: "https://scanner.ifateam.dev",
+    status: "live",
+  },
+  {
+    slug: "live-speaker",
+    title: "Live Speaker",
+    image: liveSpeakerImg,
+    videoUrl: "https://cdn.ifateam.dev/OhaioLiveSpeaker.mp4",
+    viewUrl: "https://github.com/IFA-AP-01/gemini-live-translate-macos",
+    links: [
+      {
+        label: "GitHub",
+        href: "https://github.com/IFA-AP-01/gemini-live-translate-macos",
+        kind: "github",
+      },
+    ],
+    status: "live",
+  },
+] as const;
+
+export type ProjectSlug = (typeof projectEntries)[number]["slug"];
+
 export type FeaturedProject = {
-  slug: string;
+  slug: ProjectSlug;
   title: string;
   kicker: string;
   description: string;
@@ -196,6 +325,14 @@ export const featuredProjects: FeaturedProject[] = [
 // ---------------------------------------------------------------------------
 // Testimonials
 // ---------------------------------------------------------------------------
+export type TestimonialEntry = {
+  id: TestimonialId;
+  author: string;
+  project: string;
+  rating?: 1 | 2 | 3 | 4 | 5;
+  href?: string;
+};
+
 export type Testimonial = {
   id: string;
   /** Verbatim quote. Leave empty until the real text is in — empty entries
@@ -211,6 +348,63 @@ export type Testimonial = {
 
 const batteryReviews =
   "https://play.google.com/store/apps/details?id=io.github.ifa.glancewidget&showAllReviews=true";
+
+export const testimonialEntries = [
+  {
+    id: "samfw",
+    author: "samfw",
+    project: "Snapbyte",
+  },
+  {
+    id: "battery-dany",
+    author: "Dany Stasolla",
+    project: "Battery Meter",
+    rating: 5,
+    href: batteryReviews,
+  },
+  {
+    id: "khanh-pluto",
+    author: "Khanh Pluto",
+    project: "Live Speaker",
+  },
+  {
+    id: "battery-rayan",
+    author: "Rayan Aponsu",
+    project: "Battery Meter",
+    rating: 5,
+    href: batteryReviews,
+  },
+  {
+    id: "battery-abdessamad",
+    author: "AbdeSSamad",
+    project: "Battery Meter",
+    rating: 5,
+    href: batteryReviews,
+  },
+  {
+    id: "battery-lyra",
+    author: "Lyra F.",
+    project: "Battery Meter",
+    rating: 4,
+    href: batteryReviews,
+  },
+  {
+    id: "battery-howard",
+    author: "Howard Kistler",
+    project: "Battery Meter",
+    rating: 5,
+    href: batteryReviews,
+  },
+  {
+    id: "battery-tim",
+    author: "Tim Hancock",
+    project: "Battery Meter",
+    rating: 5,
+    href: batteryReviews,
+  },
+] as const;
+
+export type TestimonialId = (typeof testimonialEntries)[number]["id"];
 
 export const testimonials: Testimonial[] = [
   {
@@ -354,6 +548,14 @@ export type CapabilityGroup = {
   blurb: string;
   items: { name: string }[];
 };
+
+export const capabilityGroupEntries = [
+  { id: "frontend" },
+  { id: "backend" },
+  { id: "design" },
+] as const;
+
+export type CapabilityGroupId = (typeof capabilityGroupEntries)[number]["id"];
 
 export const capabilityGroups: CapabilityGroup[] = [
   {

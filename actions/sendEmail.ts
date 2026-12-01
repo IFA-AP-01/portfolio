@@ -8,17 +8,17 @@ export const sendEmail = async (formData: FormData) => {
   // Validate inputs
   if (!validateString(senderEmail, 500)) {
     return {
-      error: "Invalid sender email",
+      error: "INVALID_EMAIL",
     };
   }
   if (!validateString(message, 5000)) {
     return {
-      error: "Invalid message",
+      error: "INVALID_MESSAGE",
     };
   }
   if (!recaptchaToken) {
     return {
-      error: "Invalid or missing reCAPTCHA token",
+      error: "INVALID_RECAPTCHA",
     };
   }
   // Proceed with sending email

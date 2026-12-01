@@ -1,6 +1,12 @@
 import { ArrowRight } from "@/components/ui/button";
 
-export default function SubmitBtn({ pending }: { pending: boolean }) {
+export default function SubmitBtn({
+  pending,
+  label,
+}: {
+  pending: boolean;
+  label: string;
+}) {
   return (
     <button
       type="submit"
@@ -11,7 +17,7 @@ export default function SubmitBtn({ pending }: { pending: boolean }) {
         <span className="h-4 w-4 animate-spin rounded-full border-2 border-canvas border-t-transparent" />
       ) : (
         <>
-          Send message
+          {label}
           <ArrowRight />
         </>
       )}

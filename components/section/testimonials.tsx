@@ -1,16 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
-import { testimonials, type Testimonial } from "@/lib/data";
+import type { Testimonial } from "@/lib/data";
 import Container from "@/components/ui/container";
 import Section from "@/components/ui/section";
 import SectionHeading from "@/components/section-heading";
 import { useSectionInView } from "@/lib/hooks";
+import { useLocale } from "@/context/locale-context";
+import { getLocalizedTestimonials } from "@/lib/i18n";
 
 // Entries without a quote yet show as a dashed slot in dev, hidden in prod.
 const showPlaceholders = process.env.NODE_ENV !== "production";
-const items = testimonials.filter((t) => t.quote || showPlaceholders);
 
 function QuoteMark({ className }: { className?: string }) {
   return (
@@ -25,11 +26,11 @@ function QuoteMark({ className }: { className?: string }) {
   );
 }
 
-function Stars({ rating }: { rating: number }) {
+function Stars({ rating, label }: { rating: number; label: string }) {
   return (
     <span
       className="flex gap-0.5 text-accent-orange"
-      aria-label={`Rated ${rating} out of 5`}
+      aria-label={label}
     >
       {Array.from({ length: 5 }).map((_, i) => (
         <svg
@@ -57,9 +58,11 @@ function initials(name: string) {
 function TestimonialCard({
   item,
   decorative,
+  ratedTemplate,
 }: {
   item: Testimonial;
   decorative?: boolean;
+  ratedTemplate: string;
 }) {
   const missing = !item.quote;
 
@@ -104,7 +107,12 @@ function TestimonialCard({
             ) : (
               item.role
             )}
-            {item.rating && <Stars rating={item.rating} />}
+            {item.rating && (
+              <Stars
+                rating={item.rating}
+                label={ratedTemplate.replace("{rating}", String(item.rating))}
+              />
+            )}
           </span>
         </figcaption>
       </figure>
@@ -162,7 +170,16 @@ const SPEED = 28;
 const COPIES = 3;
 
 export default function Testimonials() {
-  const { ref } = useSectionInView("Reviews", 0.3);
+  const { ref } = useSectionInView("reviews", 0.3);
+  const { locale, dictionary } = useLocale();
+  const tCopy = dictionary.testimonials;
+  const items = useMemo(
+    () =>
+      getLocalizedTestimonials(locale).filter(
+        (t) => t.quote || showPlaceholders,
+      ),
+    [locale],
+  );
   const trackRef = useRef<HTMLUListElement>(null);
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -183,7 +200,7 @@ export default function Testimonials() {
     const origin = slides[0]?.offsetLeft ?? 0;
     const offsets = slides.map((slide) => slide.offsetLeft - origin);
     return { track, offsets, period: offsets[items.length] ?? 0 };
-  }, []);
+  }, [items.length]);
 
   const updateActive = useCallback(() => {
     const m = measure();
@@ -195,7 +212,7 @@ export default function Testimonials() {
         nearest = i;
     });
     setActive(nearest % items.length);
-  }, [measure]);
+  }, [measure, items.length]);
 
   useEffect(() => {
     if (paused) return;
@@ -274,19 +291,19 @@ export default function Testimonials() {
       <Container>
         <div className="flex flex-col items-center gap-8 text-center">
           <div className="mx-auto max-w-2xl">
-            <SectionHeading eyebrow="Reviews">
-              What clients and users say
+            <SectionHeading eyebrow={tCopy.eyebrow}>
+              {tCopy.heading}
             </SectionHeading>
             <p className="mt-4 text-[16px] leading-relaxed text-ink-muted">
-              From teams we build for to people who use our apps every day.
+              {tCopy.subtitle}
             </p>
           </div>
           <div className="flex gap-3">
-            <CarouselButton label="Previous review" onClick={() => step(-1)}>
+            <CarouselButton label={tCopy.prevReview} onClick={() => step(-1)}>
               <Arrow direction="prev" />
             </CarouselButton>
             <CarouselButton
-              label={paused ? "Play reviews" : "Pause reviews"}
+              label={paused ? tCopy.playReviews : tCopy.pauseReviews}
               onClick={() => setPaused((p) => !p)}
             >
               {paused ? (
@@ -310,7 +327,7 @@ export default function Testimonials() {
                 </svg>
               )}
             </CarouselButton>
-            <CarouselButton label="Next review" onClick={() => step(1)}>
+            <CarouselButton label={tCopy.nextReview} onClick={() => step(1)}>
               <Arrow direction="next" />
             </CarouselButton>
           </div>
@@ -328,7 +345,7 @@ export default function Testimonials() {
         onTouchMove={() => hold(3000)}
         onWheel={() => hold(1500)}
         className="relative mt-12 flex gap-5 overflow-x-auto px-[max(1rem,calc((100%-1200px)/2+1rem))] [scrollbar-width:none] sm:px-[max(1.5rem,calc((100%-1200px)/2+1.5rem))] [&::-webkit-scrollbar]:hidden"
-        aria-label="Reviews"
+        aria-label={tCopy.trackAriaLabel}
       >
         {loop.map(({ item, copy }) => (
           <li
@@ -336,7 +353,11 @@ export default function Testimonials() {
             aria-hidden={copy > 0 || undefined}
             className="w-[85%] shrink-0 sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)]"
           >
-            <TestimonialCard item={item} decorative={copy > 0} />
+            <TestimonialCard
+              item={item}
+              decorative={copy > 0}
+              ratedTemplate={tCopy.ratedTemplate}
+            />
           </li>
         ))}
       </ul>
@@ -348,7 +369,7 @@ export default function Testimonials() {
               key={item.id}
               type="button"
               onClick={() => goTo(i)}
-              aria-label={`Go to review ${i + 1}`}
+              aria-label={tCopy.goToReviewTemplate.replace("{index}", String(i + 1))}
               aria-current={i === active}
               className={clsx(
                 "h-2 w-2 rounded-full transition-colors duration-300 ease-out",

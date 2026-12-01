@@ -8,6 +8,7 @@ import type { FeaturedProject, ProjectLink } from "@/lib/data";
 import StatusBadge from "@/components/ui/status-badge";
 import TechPill from "@/components/ui/tech-pill";
 import { ArrowRight } from "@/components/ui/button";
+import { useLocale } from "@/context/locale-context";
 
 const linkIcons: Record<ProjectLink["kind"], typeof FaGithub> = {
   github: FaGithub,
@@ -42,10 +43,14 @@ function YouTubeMedia({
   id,
   title,
   poster,
+  playLabel,
+  videoTitle,
 }: {
   id: string;
   title: string;
   poster?: string;
+  playLabel: string;
+  videoTitle: string;
 }) {
   const [playing, setPlaying] = useState(false);
 
@@ -53,7 +58,7 @@ function YouTubeMedia({
     return (
       <iframe
         src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`}
-        title={`${title} video`}
+        title={videoTitle}
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
         allowFullScreen
         className="absolute inset-0 h-full w-full"
@@ -65,7 +70,7 @@ function YouTubeMedia({
     <button
       type="button"
       onClick={() => setPlaying(true)}
-      aria-label={`Play ${title} video`}
+      aria-label={playLabel}
       className="group/play absolute inset-0 flex items-center justify-center"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -85,6 +90,7 @@ function YouTubeMedia({
 }
 
 export default function ProjectCard({ project }: { project: FeaturedProject }) {
+  const { dictionary } = useLocale();
   const {
     title,
     kicker,
@@ -99,6 +105,11 @@ export default function ProjectCard({ project }: { project: FeaturedProject }) {
     status,
   } = project;
 
+  const videoTitle = dictionary.projects.videoSuffix
+    ? `${title} ${dictionary.projects.videoSuffix}`
+    : title;
+  const playLabel = `${dictionary.projects.playVideoPrefix} ${videoTitle}`;
+
   return (
     <motion.article
       initial={{ opacity: 0, y: 20 }}
@@ -110,7 +121,13 @@ export default function ProjectCard({ project }: { project: FeaturedProject }) {
       <div className="card group flex h-full flex-col p-3">
         <div className="relative aspect-[16/10] shrink-0 overflow-hidden rounded-media bg-canvas">
           {youtubeId ? (
-            <YouTubeMedia id={youtubeId} title={title} poster={image?.src} />
+            <YouTubeMedia
+              id={youtubeId}
+              title={title}
+              poster={image?.src}
+              playLabel={playLabel}
+              videoTitle={videoTitle}
+            />
           ) : videoUrl ? (
             <video
               src={videoUrl}
@@ -128,7 +145,7 @@ export default function ProjectCard({ project }: { project: FeaturedProject }) {
           ) : image ? (
             <Image
               src={image}
-              alt={`${title} preview`}
+              alt={`${title} ${dictionary.projects.previewAltSuffix}`}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
               className="object-cover object-top"
@@ -170,7 +187,7 @@ export default function ProjectCard({ project }: { project: FeaturedProject }) {
                 rel="noopener noreferrer"
                 className="inline-flex w-fit items-center gap-1.5 text-[15px] font-semibold text-ink transition-colors duration-150 ease-out hover:text-ink-muted"
               >
-                View project
+                {dictionary.projects.viewProject}
                 <ArrowRight />
               </a>
             )}

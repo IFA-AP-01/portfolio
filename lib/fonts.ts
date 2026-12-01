@@ -1,7 +1,7 @@
 import { Inter } from "next/font/google";
 
 export const bodyFont = Inter({
-  subsets: ["latin"],
+  subsets: ["latin", "vietnamese"],
   axes: ["opsz"],
   variable: "--font-body",
   display: "swap",

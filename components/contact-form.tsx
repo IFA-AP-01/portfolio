@@ -8,10 +8,7 @@ import SubmitBtn from "./submit-btn";
 import toast from "react-hot-toast";
 import { sendEmail } from "@/actions/sendEmail";
 import React, { useState, useTransition, useRef } from "react";
-
-const RECAPTCHA_ERROR = "reCAPTCHA is not ready. Please try again later.";
-const SUBMISSION_ERROR = "An error occurred while sending the email.";
-const SUBMISSION_SUCCESS = "Email sent successfully!";
+import { useLocale } from "@/context/locale-context";
 
 const labelClasses = "mb-1.5 block text-[14px] font-medium text-ink";
 
@@ -23,7 +20,22 @@ const ContactForm = () => {
   const [isPending, startTransition] = useTransition();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const { dictionary } = useLocale();
+  const formCopy = dictionary.contact.form;
   const isLoading = isPending || isSubmitting;
+
+  const mapServerError = (error: string) => {
+    switch (error) {
+      case "INVALID_EMAIL":
+        return formCopy.invalidEmail;
+      case "INVALID_MESSAGE":
+        return formCopy.invalidMessage;
+      case "INVALID_RECAPTCHA":
+        return formCopy.invalidRecaptcha;
+      default:
+        return error;
+    }
+  };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -33,7 +45,7 @@ const ContactForm = () => {
     try {
       await verifyAndSendEmail(formData);
     } catch (error) {
-      toast.error(SUBMISSION_ERROR);
+      toast.error(formCopy.submissionError);
     } finally {
       setIsSubmitting(false);
     }
@@ -41,7 +53,7 @@ const ContactForm = () => {
 
   const verifyAndSendEmail = async (formData: FormData) => {
     if (!executeRecaptcha) {
-      toast.error(RECAPTCHA_ERROR);
+      toast.error(formCopy.recaptchaError);
       return;
     }
     const token = await executeRecaptcha();
@@ -49,9 +61,9 @@ const ContactForm = () => {
     startTransition(async () => {
       const { error } = await sendEmail(formData);
       if (error) {
-        toast.error(error);
+        toast.error(mapServerError(error));
       } else {
-        toast.success(SUBMISSION_SUCCESS);
+        toast.success(formCopy.submissionSuccess);
         formRef.current?.reset();
       }
     });
@@ -61,13 +73,13 @@ const ContactForm = () => {
     <form className="flex flex-col gap-5" onSubmit={handleSubmit} ref={formRef}>
       <div>
         <label htmlFor="message" className={labelClasses}>
-          Your message <span className="text-accent-orange">*</span>
+          {formCopy.messageLabel} <span className="text-accent-orange">*</span>
         </label>
         <textarea
           id="message"
           className={`${inputClasses} h-40 resize-none`}
           name="message"
-          placeholder="Tell us what you're building and how we can help."
+          placeholder={formCopy.messagePlaceholder}
           required
           maxLength={5000}
           disabled={isLoading}
@@ -75,7 +87,7 @@ const ContactForm = () => {
       </div>
       <div>
         <label htmlFor="senderEmail" className={labelClasses}>
-          Your email <span className="text-accent-orange">*</span>
+          {formCopy.emailLabel} <span className="text-accent-orange">*</span>
         </label>
         <input
           id="senderEmail"
@@ -84,11 +96,11 @@ const ContactForm = () => {
           type="email"
           required
           maxLength={500}
-          placeholder="name@company.com"
+          placeholder={formCopy.emailPlaceholder}
           disabled={isLoading}
         />
       </div>
-      <SubmitBtn pending={isLoading} />
+      <SubmitBtn pending={isLoading} label={formCopy.submitButton} />
     </form>
   );
 };

@@ -3,13 +3,14 @@ import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "react-hot-toast";
 import ActiveSectionContextProvider from "@/context/active-section-context";
+import { LocaleProvider } from "@/context/locale-context";
 import SiteLayout from "@/components/site-layout";
 import ScrollToTop from "@/components/scroll-to-top";
 import { bodyFont } from "@/lib/fonts";
+import { en } from "@/lib/i18n/dictionaries/en";
 
-const title = "IFA Team — Product Studio";
-const description =
-  "IFA Team builds web, mobile and edge software that ships — from real-time voice translation to globally-cached asset delivery.";
+const title = en.meta.title;
+const description = en.meta.description;
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.ifateam.dev"),
@@ -18,13 +19,7 @@ export const metadata: Metadata = {
     template: "%s | IFA Team",
   },
   description,
-  keywords: [
-    "IFA Team",
-    "product studio",
-    "app development",
-    "web development",
-    "mobile development",
-  ],
+  keywords: en.meta.keywords,
   openGraph: {
     title: { default: title, template: "%s | IFA Team" },
     description,
@@ -53,11 +48,13 @@ export default function RootLayout({
       className={`${bodyFont.variable}`}
     >
       <body className="bg-canvas font-body text-ink antialiased">
-        <ActiveSectionContextProvider>
-          <SiteLayout>{children}</SiteLayout>
-          <Toaster position="top-right" />
-          <ScrollToTop />
-        </ActiveSectionContextProvider>
+        <LocaleProvider>
+          <ActiveSectionContextProvider>
+            <SiteLayout>{children}</SiteLayout>
+            <Toaster position="top-right" />
+            <ScrollToTop />
+          </ActiveSectionContextProvider>
+        </LocaleProvider>
       </body>
     </html>
   );

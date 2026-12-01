@@ -8,24 +8,26 @@ import Reveal from "@/components/ui/reveal";
 import ContactForm from "@/components/contact-form";
 import ProfileLinks from "@/components/ui/profile-links";
 import { useSectionInView } from "@/lib/hooks";
+import { useLocale } from "@/context/locale-context";
 import { BsDiscord } from "react-icons/bs";
 
 export default function Contact() {
-  const { ref } = useSectionInView("Contact");
+  const { ref } = useSectionInView("contact");
+  const { dictionary } = useLocale();
+  const { contact } = dictionary;
 
   return (
     <Section id="contact" ref={ref}>
       <Container>
         <div className="grid grid-cols-1 gap-12 md:grid-cols-2 md:gap-16">
           <Reveal>
-            <SectionHeading eyebrow="Contact">
-              Got a project?
+            <SectionHeading eyebrow={contact.eyebrow}>
+              {contact.headingLine1}
               <br />
-              We have the skills to make it happen.
+              {contact.headingLine2}
             </SectionHeading>
             <p className="mt-4 max-w-md text-[16px] leading-relaxed text-ink-muted">
-              Tell us about the product, the timeline and the platform. We reply to
-              every serious enquiry.
+              {contact.subtitle}
             </p>
 
             <a
