@@ -7,6 +7,7 @@ import taskManagementImg from "@/public/taskManagementImg.webp";
 import tiziImg from "@/public/tiziImg.webp";
 import batteryMeterImg from "@/public/batteryMeter.webp";
 import simcamLiteImg from "@/public/simcamLite.webp";
+import vinlensImg from "@/public/vinlensCard.webp";
 import vtvImg from "@/public/vtvImg.webp";
 
 // ---------------------------------------------------------------------------
@@ -96,6 +97,20 @@ export const projectEntries = [
         label: "Google Play",
         href: "https://play.google.com/store/apps/details?id=com.dotsdev.metacam",
         kind: "play",
+      },
+    ],
+    status: "live",
+  },
+  {
+    slug: "vinlens",
+    title: "Vin Lens",
+    image: vinlensImg,
+    viewUrl: "https://vinlens.app/",
+    links: [
+      {
+        label: "App Store",
+        href: "https://apps.apple.com/us/app/vin-lens-log-lut-camera/id6839158396",
+        kind: "appstore",
       },
     ],
     status: "live",
@@ -221,6 +236,24 @@ export const featuredProjects: FeaturedProject[] = [
         label: "Google Play",
         href: "https://play.google.com/store/apps/details?id=com.dotsdev.metacam",
         kind: "play",
+      },
+    ],
+    status: "live",
+  },
+  {
+    slug: "vinlens",
+    title: "Vin Lens",
+    kicker: "Teleprompter camera",
+    description:
+      "Write a hook and script with AI, read it right under the lens, and shoot with live film looks or in Log. A small editor for text, voice-over and reaction video — then export and share. iPhone, iPad and Android.",
+    tags: ["iOS", "Android", "Teleprompter", "Log / LUT"],
+    image: vinlensImg,
+    viewUrl: "https://vinlens.app/",
+    links: [
+      {
+        label: "App Store",
+        href: "https://apps.apple.com/us/app/vin-lens-log-lut-camera/id6839158396",
+        kind: "appstore",
       },
     ],
     status: "live",

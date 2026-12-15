@@ -68,6 +68,12 @@ export const vi: Dictionary = {
           "Ứng dụng máy ảnh tự động gắn dữ liệu EXIF thực tế của từng bức ảnh — hãng máy, ống kính, tốc độ màn trập, ISO và vị trí — vào hơn 30 mẫu watermark thiết kế chỉn chu, hỗ trợ xuất hàng loạt cho nhiếp ảnh gia.",
         tags: ["iOS", "Swift", "EXIF", "Mẫu khung"],
       },
+      vinlens: {
+        kicker: "Camera teleprompter",
+        description:
+          "Viết hook và kịch bản bằng AI, đọc lời ngay dưới ống kính và quay với film look xem trực tiếp hoặc quay Log. Trình chỉnh sửa gọn để thêm chữ, lồng tiếng, quay video reaction — rồi xuất và chia sẻ. iPhone, iPad và Android.",
+        tags: ["iOS", "Android", "Teleprompter", "Log / LUT"],
+      },
       "battery-meter": {
         kicker: "Theo dõi pin & widget",
         description:

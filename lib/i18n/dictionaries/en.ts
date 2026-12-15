@@ -68,6 +68,12 @@ export const en: Dictionary = {
           "Camera app that stamps every shot with your camera's real EXIF data — brand, lens, shutter, ISO and location — into studio-crafted watermark templates. 30+ layouts, batch export, built for photographers who want credit on every frame.",
         tags: ["iOS", "Swift", "EXIF", "Templates"],
       },
+      vinlens: {
+        kicker: "Teleprompter camera",
+        description:
+          "Write a hook and script with AI, read it right under the lens, and shoot with live film looks or in Log. A small editor for text, voice-over and reaction video — then export and share. iPhone, iPad and Android.",
+        tags: ["iOS", "Android", "Teleprompter", "Log / LUT"],
+      },
       "battery-meter": {
         kicker: "Battery health & widgets",
         description:
